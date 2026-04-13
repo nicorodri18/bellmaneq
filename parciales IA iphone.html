@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Parcial IA – Guía Completa</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']]
+    },
+    chtml: {
+      scale: 0.95,           /* Ajusta el tamaño de la fuente matemática */
+      displayAlign: 'center' /* Centra las ecuaciones en bloque */
+    }
+  };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+<style>
+:root {
+  --ink: #0f0e0d;
+  --ink2: #3a3835;
+  --ink3: #7a7672;
+  --paper: #faf8f4;
+  --paper2: #f0ede6;
+  --paper3: #e5e0d8;
+  --gold: #c8a84b;
+  --gold2: #e8c96a;
+  --teal: #2d7a6e;
+  --teal2: #3fa090;
+  --teal-light: #e0f2ef;
+  --coral: #c75c3a;
+  --coral-light: #faeee9;
+  --purple: #6247aa;
+  --purple-light: #eeeaff;
+  --blue: #1e4f8c;
+  --blue-light: #e8f0fb;
+  --green: #2d6a2e;
+  --green-light: #eaf4ea;
+  --border: #d8d3c8;
+  --shadow: 0 2px 24px rgba(15,14,13,0.07);
+  --r: 12px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.75;
+  overflow-x: hidden; /* Previene scroll horizontal a nivel de body en iPhone */
+  width: 100%;
+}
+
+/* ─── NAV ─────────────────────────────────────── */
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 0 2rem;
+  height: 52px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch; /* Smooth scroll en iOS */
+}
+nav::-webkit-scrollbar { display: none; }
+nav a {
+  color: #ccc;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: .03em;
+  padding: 0 1rem;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition: color .2s, border-color .2s;
+}
+nav a:hover { color: var(--gold2); border-bottom-color: var(--gold2); }
+nav .brand {
+  font-family: 'Playfair Display', serif;
+  color: var(--gold);
+  font-size: 15px;
+  font-weight: 700;
+  margin-right: 1.5rem;
+  border: none;
+  flex-shrink: 0;
+}
+
+/* ─── HERO ─────────────────────────────────────── */
+.hero {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 5rem 2rem 4rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 60% 40%, rgba(200,168,75,.13) 0%, transparent 65%),
+  radial-gradient(ellipse at 20% 80%, rgba(45,122,110,.10) 0%, transparent 60%);
+}
+.hero-tag {
+  display: inline-block;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  padding: 5px 14px;
+  border-radius: 999px;
+  margin-bottom: 1.5rem;
+}
+.hero h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.4rem, 6vw, 4rem);
+  font-weight: 900;
+  line-height: 1.1;
+  margin-bottom: 1.25rem;
+  position: relative;
+}
+.hero h1 span { color: var(--gold2); }
+.hero p {
+  font-size: 1.05rem;
+  color: #a09c95;
+  max-width: 560px;
+  margin: 0 auto 2.5rem;
+  position: relative;
+  font-weight: 300;
+}
+.hero-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  position: relative;
+}
+.pill {
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.15);
+  color: #d0ccc6;
+  font-size: 13px;
+  padding: 6px 16px;
+  border-radius: 999px;
+}
+
+/* ─── LAYOUT ───────────────────────────────────── */
+.wrapper { max-width: 900px; margin: 0 auto; padding: 0 1.5rem; }
+
+/* ─── VERSION HEADER ──────────────────────────── */
+.version-header {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 3.5rem 0 1rem;
+}
+.version-badge {
+  font-family: 'Playfair Display', serif;
+  font-size: 3.5rem;
+  font-weight: 900;
+  color: var(--paper3);
+  line-height: 1;
+  user-select: none;
+}
+.version-header h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.version-header p { font-size: .9rem; color: var(--ink3); font-weight: 300; }
+.version-divider {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, var(--gold) 0%, var(--border) 40%, transparent 100%);
+  margin-bottom: 2.5rem;
+}
+
+/* ─── TASK CARD ───────────────────────────────── */
+.task {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  margin-bottom: 1.75rem;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.task-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.1rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--paper2);
+}
+.task-num {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700;
+  flex-shrink: 0;
+}
+.num-gold { background: var(--gold); color: white; }
+.num-teal { background: var(--teal); color: white; }
+.num-purple { background: var(--purple); color: white; }
+.num-coral { background: var(--coral); color: white; }
+.num-blue { background: var(--blue); color: white; }
+.task-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.task-subtitle { font-size: .8rem; color: var(--ink3); font-weight: 300; margin-top: 1px; }
+.task-body { padding: 1.5rem; }
+
+/* ─── CONCEPT BOX ─────────────────────────────── */
+.concept {
+  border-left: 3px solid var(--gold);
+  background: #fffdf6;
+  padding: .85rem 1.1rem;
+  border-radius: 0 8px 8px 0;
+  margin-bottom: 1.25rem;
+  font-size: .92rem;
+  color: var(--ink2);
+}
+.concept strong { color: var(--ink); font-weight: 500; }
+
+/* ─── MATH BLOCK (RESPONSIVE) ─────────────────── */
+.math-block {
+  background: var(--paper2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  margin: 1rem 0;
+  overflow-x: auto; /* Permite scroll horizontal en fórmulas largas */
+  -webkit-overflow-scrolling: touch;
+  text-align: center;
+}
+.math-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  letter-spacing: .08em;
+  color: var(--ink3);
+  text-transform: uppercase;
+  margin-bottom: .4rem;
+}
+
+/* ─── STEP LIST ───────────────────────────────── */
+.steps { list-style: none; counter-reset: step; }
+.steps li {
+  counter-increment: step;
+  position: relative;
+  padding-left: 2.75rem;
+  margin-bottom: .75rem;
+  font-size: .92rem;
+  color: var(--ink2);
+}
+.steps li::before {
+  content: counter(step);
+  width: 22px; height: 22px;
+  background: var(--ink);
+  color: white;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700;
+  position: absolute;
+  left: 0;
+  top: .35rem;
+}
+
+/* ─── INSIGHT BOX ─────────────────────────────── */
+.insight {
+  display: flex;
+  gap: .8rem;
+  align-items: flex-start;
+  padding: .85rem 1rem;
+  border-radius: 8px;
+  margin-top: 1.1rem;
+  font-size: .88rem;
+  line-height: 1.6;
+}
+.insight-icon {
+  font-size: 1.1rem;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.insight.why { background: var(--teal-light); color: #174f47; border: 1px solid #b0dbd6; }
+.insight.warn { background: var(--coral-light); color: #7a2a12; border: 1px solid #f5c4b3; }
+.insight.note { background: var(--purple-light); color: #3a2a72; border: 1px solid #cec8f5; }
+.insight.idea { background: var(--blue-light); color: #0c2f5a; border: 1px solid #b5d4f4; }
+.insight.good { background: var(--green-light); color: #193e1a; border: 1px solid #c0dd97; }
+
+/* ─── TWO COL ──────────────────────────────────── */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+@media(max-width:620px){ 
+  .two-col { grid-template-columns: 1fr; }
+  .task-body { padding: 1rem; }
+}
+.mini-card {
+  background: var(--paper2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: .85rem 1rem;
+}
+.mini-card h4 { font-size: .8rem; font-weight: 500; letter-spacing: .05em; color: var(--ink3); margin-bottom: .4rem; text-transform: uppercase; }
+.mini-card p { font-size: .88rem; color: var(--ink2); }
+
+/* ─── TIMELINE ─────────────────────────────────── */
+.timeline { position: relative; padding-left: 2rem; margin: 1rem 0; }
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 8px; top: 0; bottom: 0;
+  width: 2px;
+  background: linear-gradient(180deg, var(--teal) 0%, var(--border) 100%);
+}
+.t-item { position: relative; margin-bottom: 1.1rem; }
+.t-item::before {
+  content: '';
+  position: absolute;
+  left: -1.75rem; top: 6px;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--teal);
+  border: 2px solid white;
+  box-shadow: 0 0 0 1px var(--teal);
+}
+.t-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--teal);
+  letter-spacing: .06em;
+  margin-bottom: 2px;
+}
+.t-content { font-size: .9rem; color: var(--ink2); }
+
+/* ─── TABLE ────────────────────────────────────── */
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .88rem;
+  margin: 1rem 0;
+  min-width: 400px; /* Asegura legibilidad en scroll móvil */
+}
+th {
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 500;
+  padding: .6rem .85rem;
+  text-align: left;
+  font-size: .8rem;
+  letter-spacing: .04em;
+}
+td {
+  padding: .55rem .85rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--ink2);
+}
+tr:nth-child(even) td { background: var(--paper2); }
+td.mono { font-family: 'DM Mono', monospace; font-size: .82rem; }
+
+/* ─── FORMULA MAP ─────────────────────────────── */
+.formula-map {
+  display: flex;
+  flex-direction: column;
+  gap: .6rem;
+  margin: 1rem 0;
+}
+.fm-row {
+  display: flex;
+  align-items: flex-start;
+  gap: .75rem;
+  background: var(--paper2);
+  border-radius: 8px;
+  padding: .6rem .9rem;
+  border: 1px solid var(--border);
+}
+.fm-symbol {
+  font-family: 'DM Mono', monospace;
+  font-size: .9rem;
+  font-weight: 500;
+  color: var(--teal);
+  min-width: 80px;
+  padding-top: 1px;
+}
+.fm-desc { font-size: .88rem; color: var(--ink2); }
+
+/* ─── CALLOUT ──────────────────────────────────── */
+.callout {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 1.25rem 1.5rem;
+  border-radius: var(--r);
+  margin: 1.5rem 0;
+  font-size: .92rem;
+  line-height: 1.7;
+}
+.callout strong { color: var(--gold2); }
+.callout code {
+  font-family: 'DM Mono', monospace;
+  background: rgba(255,255,255,.1);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: .84rem;
+}
+
+/* ─── PROOF CHAIN ─────────────────────────────── */
+.proof {
+  background: var(--paper2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1.1rem 1.3rem;
+  margin: 1rem 0;
+}
+.proof-step {
+  display: flex;
+  align-items: flex-start;
+  gap: .75rem;
+  padding: .4rem 0;
+  border-bottom: 1px dashed var(--border);
+  font-size: .9rem;
+  color: var(--ink2);
+}
+.proof-step:last-child { border-bottom: none; }
+.proof-why {
+  font-size: .78rem;
+  color: var(--ink3);
+  font-style: italic;
+  min-width: 110px;
+  padding-top: 1px;
+}
+
+/* ─── SUMMARY ──────────────────────────────────── */
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  padding: 3rem 0 4rem;
+}
+.sum-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 1.25rem;
+  box-shadow: var(--shadow);
+}
+.sum-card .icon { font-size: 1.5rem; margin-bottom: .6rem; }
+.sum-card h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: .4rem;
+}
+.sum-card p { font-size: .82rem; color: var(--ink3); line-height: 1.5; }
+
+/* ─── SEPARATOR ───────────────────────────────── */
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+
+/* ─── MATHJAX COMPATIBILITY MÓVIL ─────────────── */
+mjx-container[display="true"] {
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  max-width: 100%;
+  padding-bottom: 4px; /* Previene cortar descenders */
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="brand" href="#">IA Parcial</a>
+  <a href="#va-t1">VA·T1 Utilidad</a>
+  <a href="#va-t2">VA·T2 Bellman</a>
+  <a href="#va-t3">VA·T3 Q-Values</a>
+  <a href="#va-t4">VA·T4 Val.Iter</a>
+  <a href="#va-t5">VA·T5 Optim.</a>
+  <a href="#vb">Versión B</a>
+  <a href="#resumen">Resumen</a>
+</nav>
+
+<div class="hero">
+  <div class="hero-tag">Inteligencia Artificial · Guía de Estudio</div>
+  <h1>Parcial <span>Completo</span><br>Versiones A & B</h1>
+  <p>Explicaciones profundas de cada tarea: intuición, matemática, demostración paso a paso y por qué importa cada parte.</p>
+  <div class="hero-pills">
+    <span class="pill">Utilidad Esperada</span>
+    <span class="pill">Ecuaciones de Bellman</span>
+    <span class="pill">Value Iteration</span>
+    <span class="pill">Policy Improvement</span>
+    <span class="pill">Paradoja de San Petersburgo</span>
+  </div>
+</div>
+
+<div class="wrapper">
+  <div class="version-header" id="va">
+    <div class="version-badge">A</div>
+    <div>
+      <h2>Versión A</h2>
+      <p>Utilidad esperada · Iteraciones de Bellman · Value Iteration · Optimalidad</p>
+    </div>
+  </div>
+  <div class="version-divider"></div>
+
+  <div class="task" id="va-t1">
+    <div class="task-header">
+      <div class="task-num num-gold">T1</div>
+      <div>
+        <div class="task-title">Utilidad Esperada bajo Incertidumbre</div>
+        <div class="task-subtitle">¿Por qué no basta con maximizar el dinero esperado?</div>
+      </div>
+    </div>
+    <div class="task-body">
+      <div class="concept">
+        <strong>Problema central:</strong> cuando hay riesgo, maximizar el valor monetario esperado puede llevarte a decisiones irracionales. En cambio, maximizar la <em>utilidad esperada</em> captura que las personas son adversas al riesgo.
+      </div>
+      <div class="math-label">Datos del problema</div>
+      <div class="two-col">
+        <div class="mini-card">
+          <h4>Riqueza inicial</h4>
+          <p>$$W_0 = 1000$$</p>
+        </div>
+        <div class="mini-card">
+          <h4>Función de utilidad</h4>
+          <p>$$U(x) = \sqrt{x}$$</p>
+          <p style="font-size:.8rem;color:#888;margin-top:.3rem;">Cóncava → aversión al riesgo</p>
+        </div>
+      </div>
+      <div class="insight why">
+        <span class="insight-icon">💡</span>
+        <div><strong>¿Por qué √x?</strong> La raíz cuadrada es cóncava: cada dólar extra da menos felicidad adicional. Pasar de 0 a 100 dólares importa mucho más que pasar de 900 a 1000. Esto es aversión al riesgo matemáticamente codificada.</div>
+      </div>
+      <hr>
+      <strong style="font-size:.9rem;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;">Ejemplo: invertir 300</strong>
+      <ol class="steps" style="margin-top:.9rem;">
+        <li><strong>Calcular riqueza final en cada escenario.</strong><br>
+            Inviertes 300 → los pierdes temporalmente. Si hay éxito recuperas 600 (duplicas), si fracasa pierdes los 300.
+          <div class="math-block">
+            $$x_{\text{éxito}} = 1000 - 300 + 600 = 1300$$
+            $$x_{\text{fracaso}} = 1000 - 300 = 700$$
+          </div>
+        </li>
+        <li><strong>Aplicar la función de utilidad a cada riqueza.</strong><br>
+            Transformas dinero en "felicidad" (utilidad):
+          <div class="math-block">
+            $$U(1300) = \sqrt{1300} \approx 36.06$$
+            $$U(700) = \sqrt{700} \approx 26.46$$
+          </div>
+        </li>
+        <li><strong>Calcular la utilidad esperada (promedio ponderado por probabilidad).</strong>
+          <div class="math-block">
+            $$EU(\text{invertir 300}) = 0.6\,\sqrt{1300} + 0.4\,\sqrt{700}$$
+            $$= 0.6 \times 36.06 + 0.4 \times 26.46 \approx 32.22$$
+          </div>
+        </li>
+        <li><strong>Repetir para cada acción posible y elegir la mayor.</strong><br>
+            La acción con mayor EU es la decisión racional bajo incertidumbre.
+        </li>
+      </ol>
+      <div class="formula-map">
+        <div class="fm-row">
+          <span class="fm-symbol">0.6</span>
+          <span class="fm-desc">Probabilidad de éxito — peso del escenario bueno</span>
+        </div>
+        <div class="fm-row">
+          <span class="fm-symbol">0.4</span>
+          <span class="fm-desc">Probabilidad de fracaso — peso del escenario malo</span>
+        </div>
+        <div class="fm-row">
+          <span class="fm-symbol">√1300</span>
+          <span class="fm-desc">Utilidad si gana — cuánto bienestar produce esa riqueza</span>
+        </div>
+        <div class="fm-row">
+          <span class="fm-symbol">EU</span>
+          <span class="fm-desc">Promedio ponderado de utilidades — lo que esperamos sentir en promedio</span>
+        </div>
+      </div>
+      <div class="insight note">
+        <span class="insight-icon">📐</span>
+        <div><strong>Diferencia clave respecto al valor esperado:</strong> el valor monetario esperado de invertir 300 sería 0.6×1300 + 0.4×700 = 1060. Pero si las acciones tienen valores esperados similares, la utilidad esperada diferencia cuál es mejor dado tu nivel de riesgo. Una persona neutral al riesgo usa dinero; una adversa al riesgo usa utilidad.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="task" id="va-t2">
+    <div class="task-header">
+      <div class="task-num num-teal">T2</div>
+      <div>
+        <div class="task-title">Iteraciones de Bellman</div>
+        <div class="task-subtitle">Cómo el valor se propaga hacia atrás en el tiempo</div>
+      </div>
+    </div>
+    <div class="task-body">
+      <div class="concept">
+        <strong>Idea intuitiva:</strong> empiezas sin saber nada (todos los valores = 0). Iterativamente actualizas los estados usando la recompensa y el valor de los estados vecinos. El valor "viaja" desde el estado recompensado hacia atrás.
+      </div>
+      <div class="two-col">
+        <div class="mini-card">
+          <h4>Cadena de estados</h4>
+          <p>$$s_1 \rightarrow s_2 \rightarrow s_3$$</p>
+          <p style="font-size:.8rem;color:#888;margin-top:.3rem;">Transiciones deterministas. Solo puedes ir en una dirección.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Parámetros</h4>
+          <p>$$r(s_3) = 1 \quad \gamma = 0.9$$</p>
+          <p style="font-size:.8rem;color:#888;margin-top:.3rem;">Solo s₃ da recompensa. γ=0.9 descuenta el futuro.</p>
+        </div>
+      </div>
+      <div class="math-block" style="text-align:left; padding:1.1rem 1.5rem;">
+        <div class="math-label" style="margin-bottom:.6rem;">Fórmula de actualización de Bellman</div>
+        $$v_{k+1}(s) = r(s) + \gamma \cdot v_k(s')$$
+        <p style="font-size:.82rem;color:var(--ink3);margin-top:.6rem;">Donde s' es el siguiente estado desde s.</p>
+      </div>
+      <div class="insight why">
+        <span class="insight-icon">💡</span>
+        <div><strong>¿Por qué γ &lt; 1?</strong> Descuentas el futuro porque: (1) hay incertidumbre, (2) el dinero hoy vale más que mañana, (3) garantiza que la suma de recompensas converge matemáticamente. Si γ=1 y hay ciclos, los valores podrían divergir al infinito.</div>
+      </div>
+      <div class="timeline" style="margin-top:1.25rem;">
+        <div class="t-item">
+          <div class="t-label">Iteración 0 — Estado inicial</div>
+          <div class="t-content">
+            $$v_0(s_1) = 0, \quad v_0(s_2) = 0, \quad v_0(s_3) = 0$$
+            <div style="font-size:.84rem;color:var(--ink3);margin-top:.3rem;">No sabemos nada aún. Todo parte de cero.</div>
+          </div>
+        </div>
+        <div class="t-item">
+          <div class="t-label">Iteración 1 — Primera propagación</div>
+          <div class="t-content">
+            $$v_1(s_3) = r(s_3) + \gamma \cdot v_0(\text{terminal}) = 1 + 0 = 1$$
+            $$v_1(s_2) = r(s_2) + \gamma \cdot v_0(s_3) = 0 + 0.9 \times 0 = 0$$
+            $$v_1(s_1) = r(s_1) + \gamma \cdot v_0(s_2) = 0 + 0.9 \times 0 = 0$$
+            <div style="font-size:.84rem;color:var(--ink3);margin-top:.3rem;">Solo s₃ aprende su valor. Los demás siguen en 0 porque sus vecinos todavía valen 0.</div>
+          </div>
+        </div>
+        <div class="t-item">
+          <div class="t-label">Iteración 2 — El valor avanza un paso</div>
+          <div class="t-content">
+            $$v_2(s_3) = 1$$
+            $$v_2(s_2) = 0 + 0.9 \times \underbrace{v_1(s_3)}_{1} = 0.9$$
+            $$v_2(s_1) = 0 + 0.9 \times \underbrace{v_1(s_2)}_{0} = 0$$
+            <div style="font-size:.84rem;color:var(--ink3);margin-top:.3rem;">s₂ ya conoce que su vecino s₃ vale 1, así que actualiza a 0.9.</div>
+          </div>
+        </div>
+        <div class="t-item">
+          <div class="t-label">Iteración 3 — El valor llega a s₁</div>
+          <div class="t-content">
+            $$v_3(s_1) = 0 + 0.9 \times \underbrace{v_2(s_2)}_{0.9} = 0.81$$
+            <div style="font-size:.84rem;color:var(--ink3);margin-top:.3rem;">Cada paso aplica un factor γ=0.9. Dos pasos desde s₁ hasta la recompensa → 0.9² = 0.81.</div>
+          </div>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr><th>Iter.</th><th>v(s₁)</th><th>v(s₂)</th><th>v(s₃)</th><th>Qué aprendió</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="mono">k=0</td><td class="mono">0</td><td class="mono">0</td><td class="mono">0</td><td>Nada todavía</td></tr>
+            <tr><td class="mono">k=1</td><td class="mono">0</td><td class="mono">0</td><td class="mono">1</td><td>s₃ conoce su recompensa</td></tr>
+            <tr><td class="mono">k=2</td><td class="mono">0</td><td class="mono">0.9</td><td class="mono">1</td><td>s₂ aprende de s₃</td></tr>
+            <tr><td class="mono">k=3</td><td class="mono">0.81</td><td class="mono">0.9</td><td class="mono">1</td><td>s₁ aprende de s₂</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="insight good">
+        <span class="insight-icon">✓</span>
+        <div><strong>Patrón general:</strong> un estado a k pasos de la recompensa converge a γᵏ. Aquí s₁ está 2 pasos de s₃ → valor = 0.9² = 0.81. s₂ está 1 paso → 0.9¹ = 0.9.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="task" id="va-t3">
+    <div class="task-header">
+      <div class="task-num num-blue">T3</div>
+      <div>
+        <div class="task-title">Cálculos de Q-Values en Rejillas</div>
+        <div class="task-subtitle">Evaluando $q^\pi((1,3), \rightarrow)$ bajo incertidumbre estocástica</div>
+      </div>
+    </div>
+    <div class="task-body">
+      <div class="concept">
+        <strong>Objetivo:</strong> Usar los valores $v^\pi$ dados para calcular el valor de tomar una acción específica utilizando la función de Bellman para Q-values.
+      </div>
+      <div class="math-label">Condiciones del Entorno (MDP)</div>
+      <div class="two-col">
+        <div class="mini-card">
+          <h4>Probabilidades de Transición</h4>
+          <p>Éxito (Dirección deseada): $0.8$</p>
+          <p>Desvío (Izquierda relativa): $0.1$</p>
+          <p>Desvío (Derecha relativa): $0.1$</p>
+        </div>
+        <div class="mini-card">
+          <h4>Recompensas y Descuento</h4>
+          <p>$$r(s) = -0.04 \text{ (no terminales)}$$</p>
+          <p>$$\gamma = 1$$</p>
+        </div>
+      </div>
+      
+      <ol class="steps" style="margin-top:1rem;">
+        <li><strong>Identificar transiciones desde el estado $(1,3)$ con acción $\rightarrow$:</strong><br>
+          Desde la coordenada (Columna 1, Fila 3) intentar ir a la derecha:
+          <ul style="margin-left: 1.5rem; margin-top: 0.5rem; color: var(--ink2); font-size: 0.9rem;">
+            <li><strong>80% Éxito ($\rightarrow$):</strong> Llega al estado $(2,3)$. Valor $v^\pi = 0.868$</li>
+            <li><strong>10% Izq-relativa ($\uparrow$):</strong> Choca con el borde superior. Se queda en $(1,3)$. Valor $v^\pi = 0.812$</li>
+            <li><strong>10% Der-relativa ($\downarrow$):</strong> Baja al estado $(1,2)$. Valor $v^\pi = 0.762$</li>
+          </ul>
+        </li>
+        <li style="margin-top: 1.25rem;"><strong>Aplicar la expansión de Bellman para Q-values:</strong>
+          <div class="math-block">
+            $$q^\pi(s, a) = r(s) + \gamma \sum_{s'} P(s' \mid s, a) v^\pi(s')$$
+          </div>
+          <div class="math-block">
+            $$q^\pi((1,3), \rightarrow) = -0.04 + 1 \cdot \big[ 0.8(0.868) + 0.1(0.812) + 0.1(0.762) \big]$$
+          </div>
+        </li>
+        <li><strong>Cálculo aritmético final:</strong>
+          <div class="math-block">
+            $$q^\pi((1,3), \rightarrow) = -0.04 + \big[ 0.6944 + 0.0812 + 0.0762 \big]$$
+            $$q^\pi((1,3), \rightarrow) = -0.04 + 0.8518 = 0.8118$$
+          </div>
+        </li>
+      </ol>
+      <div class="insight good">
+        <span class="insight-icon">✓</span>
+        <div><strong>Respuesta Correcta:</strong> El valor calculado $q^\pi((1,3), \rightarrow)$ es exactamente <strong>0.8118</strong>.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="task" id="va-t4">
+    <div class="task-header">
+      <div class="task-num num-purple">T4</div>
+      <div>
+        <div class="task-title">Value Iteration</div>
+        <div class="task-subtitle">Encontrar la política óptima sin conocerla de antemano</div>
+      </div>
+    </div>
+    <div class="task-body">
+      <div class="concept">
+        <strong>Diferencia con Bellman básico:</strong> en la Tarea 2 había una sola acción posible (camino determinista). Aquí el agente <em>elige</em> entre acciones. Value Iteration busca, en cada estado, la acción que maximiza el valor futuro.
+      </div>
+      <div class="math-block">
+        <div class="math-label">Ecuación de Bellman de optimalidad</div>
+        $$v^*(s) = r(s) + \gamma \max_a \sum_{s'} P(s'\mid s,a)\, v^*(s')$$
+      </div>
+      <div class="formula-map">
+        <div class="fm-row">
+          <span class="fm-symbol">r(s)</span>
+          <span class="fm-desc"><strong>Recompensa inmediata</strong> — lo que ganas aquí y ahora, antes de mirar el futuro.</span>
+        </div>
+        <div class="fm-row">
+          <span class="fm-symbol">γ</span>
+          <span class="fm-desc"><strong>Factor de descuento</strong> — cuánto valoras el futuro. γ=0.9 significa que una recompensa en el próximo paso vale solo 90% de una inmediata.</span>
+        </div>
+        <div class="fm-row">
+          <span class="fm-symbol">max<sub>a</sub></span>
+          <span class="fm-desc"><strong>Maximización sobre acciones</strong> — el agente escoge la mejor acción disponible, no una al azar. Este es el elemento que lo hace "óptimo".</span>
+        </div>
+        <div class="fm-row">
+          <span class="fm-symbol">∑ P·v*</span>
+          <span class="fm-desc"><strong>Valor esperado del siguiente estado</strong> — como el mundo puede ser estocástico, promediamos ponderando por la probabilidad de llegar a cada s'.</span>
+        </div>
+      </div>
+      <div class="insight idea">
+        <span class="insight-icon">🔄</span>
+        <div><strong>Algoritmo paso a paso:</strong><br>
+          (1) Inicializa v(s)=0 para todo s.<br>
+          (2) Para cada estado, actualiza usando el max sobre acciones.<br>
+          (3) Repite hasta que los valores cambien menos que un umbral ε.<br>
+          (4) Extrae la política: $\pi^*(s) = \arg\max_a \sum P(s'|s,a)·v^*(s')$.
+        </div>
+      </div>
+      <div class="callout">
+        <strong>¿Garantiza encontrar lo óptimo?</strong> Sí. Para MDPs finitos con γ &lt; 1, Value Iteration <strong>converge</strong> a v* garantizadamente, sin importar la inicialización. Esto es consecuencia del teorema de punto fijo de Banach.
+      </div>
+    </div>
+  </div>
+
+  <div class="task" id="va-t5">
+    <div class="task-header">
+      <div class="task-num num-coral">T5</div>
+      <div>
+        <div class="task-title">Condición de Optimalidad de la Política</div>
+        <div class="task-subtitle">Demostración: si ninguna acción mejora π, entonces π es óptima</div>
+      </div>
+    </div>
+    <div class="task-body">
+      <div class="concept">
+        <strong>Premisa:</strong> nos dan que para todo estado s y toda acción a: $q_\pi(s,a) \le v_\pi(s)$. Debemos demostrar que esto implica que π es óptima.
+      </div>
+      <div class="math-label" style="margin:.8rem 0 .4rem;">Definición clave</div>
+      <div class="math-block">
+        $$v_\pi(s) = q_\pi(s,\,\pi(s))$$
+        <p style="font-size:.82rem;color:var(--ink3);margin-top:.5rem;">El valor de un estado bajo π es exactamente el Q-valor de ejecutar la acción que π prescribe.</p>
+      </div>
+      <div class="proof">
+        <div class="proof-step">
+          <span class="proof-why">Hipótesis</span>
+          <span>$$q_\pi(s,a) \le v_\pi(s) \quad \forall a$$</span>
+        </div>
+        <div class="proof-step">
+          <span class="proof-why">Sustitución</span>
+          <span>$$q_\pi(s,a) \le q_\pi(s,\pi(s)) \quad \forall a$$</span>
+        </div>
+        <div class="proof-step">
+          <span class="proof-why">Interpretación</span>
+          <span>Ninguna acción a produce un Q-valor mayor que la acción π(s).</span>
+        </div>
+        <div class="proof-step">
+          <span class="proof-why">Conclusión</span>
+          <span>$$\pi(s) = \arg\max_a\, q_\pi(s,a) \implies \pi \text{ es óptima}$$</span>
+        </div>
+      </div>
+      <div class="insight why">
+        <span class="insight-icon">💡</span>
+        <div><strong>Intuición profunda:</strong> $q_\pi(s,a)$ mide qué pasaría si <em>ahora</em> ejecutas a pero luego sigues π. Si esto nunca supera $v_\pi(s)$ para ninguna a, significa que la acción actual ya es la mejor. No hay "desvío" rentable de π en ningún estado.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="version-header" id="vb">
+    <div class="version-badge" style="color:#e0dbd2;">B</div>
+    <div>
+      <h2>Versión B</h2>
+      <p>San Petersburgo · Policy Evaluation exacta · Derivación de Value Iteration</p>
+    </div>
+  </div>
+  <div class="version-divider" style="background: linear-gradient(90deg, var(--teal) 0%, var(--border) 40%, transparent 100%);"></div>
+
+  <div class="task" id="vb-t1">
+    <div class="task-header">
+      <div class="task-num num-gold">T1</div>
+      <div>
+        <div class="task-title">Paradoja de San Petersburgo</div>
+        <div class="task-subtitle">Por qué el valor esperado infinito no explica el comportamiento humano</div>
+      </div>
+    </div>
+    <div class="task-body">
+      <div class="concept">
+        <strong>El juego:</strong> lanzas una moneda repetidamente hasta que sale cara. Si cara sale en el lanzamiento k, ganas 2ᵏ dólares. ¿Cuánto pagarías por jugar?
+      </div>
+      <div class="math-block">
+        <div class="math-label">Valor esperado del juego</div>
+        $$E[X] = \sum_{k=1}^{\infty} \frac{1}{2^k} \cdot 2^k = \sum_{k=1}^{\infty} 1 = \infty$$
+      </div>
+      <div class="insight warn">
+        <span class="insight-icon">⚠</span>
+        <div><strong>La paradoja:</strong> la teoría dice que deberías pagar cualquier cantidad finita por jugar (valor esperado = ∞). Pero nadie pagaría más de $20–$30. El modelo basado en valor esperado es inadecuado para capturar el comportamiento humano real.</div>
+      </div>
+      
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr><th>k (lanzamiento)</th><th>Pago 2ᵏ</th><th>Probabilidad 1/2ᵏ</th><th>Contribución al E[X]</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="mono">1</td><td class="mono">2</td><td class="mono">1/2 = 0.5</td><td class="mono">1</td></tr>
+            <tr><td class="mono">2</td><td class="mono">4</td><td class="mono">1/4 = 0.25</td><td class="mono">1</td></tr>
+            <tr><td class="mono">3</td><td class="mono">8</td><td class="mono">1/8 = 0.125</td><td class="mono">1</td></tr>
+            <tr><td class="mono">k</td><td class="mono">2ᵏ</td><td class="mono">1/2ᵏ</td><td class="mono">1 → suma = ∞</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <hr>
+      <strong style="font-size:.9rem;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;">La solución: utilidad logarítmica (Bernoulli, 1738)</strong>
+      <div class="math-block" style="margin-top:.8rem;">
+        $$U(x) = \log(x)$$
+        $$EU = \sum_{k=1}^{\infty} \frac{1}{2^k} \cdot \log(2^k) = \sum_{k=1}^{\infty} \frac{k \cdot \log 2}{2^k} = 2\log 2 \approx 1.39$$
+      </div>
+      <div class="insight good">
+        <span class="insight-icon">✓</span>
+        <div><strong>¿Por qué converge ahora?</strong> log(2ᵏ) = k·log(2) crece linealmente en k, pero 1/2ᵏ decrece exponencialmente. La exponencial "gana" y la suma converge. Esto se llama <em>crecimiento sub-exponencial de la utilidad</em>.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="task" id="vb-t2">
+    <div class="task-header">
+      <div class="task-num num-teal">T2</div>
+      <div>
+        <div class="task-title">Policy Evaluation Exacta</div>
+        <div class="task-subtitle">Calcular el valor real de una política (no iterativo, sino directo)</div>
+      </div>
+    </div>
+    <div class="task-body">
+      <div class="concept">
+        <strong>Diferencia con la Tarea 2A:</strong> en 2A hacíamos iteraciones una por una. Aquí calculamos directamente el valor exacto usando la cadena de descuento, sin necesitar múltiples pasos.
+      </div>
+      <div class="two-col">
+        <div class="mini-card">
+          <h4>Misma cadena</h4>
+          <p>$$s_1 \rightarrow s_2 \rightarrow s_3$$</p>
+        </div>
+        <div class="mini-card">
+          <h4>Solo s₃ recompensa</h4>
+          <p>$$r(s_3)=1, \quad \gamma=0.9$$</p>
+        </div>
+      </div>
+      <div class="proof" style="margin-top:1rem;">
+        <div class="proof-step">
+          <span class="proof-why">s₃ (terminal)</span>
+          <span>$$v(s_3) = r(s_3) = 1$$</span>
+        </div>
+        <div class="proof-step">
+          <span class="proof-why">s₂ (1 paso atrás)</span>
+          <span>$$v(s_2) = r(s_2) + \gamma \cdot v(s_3) = 0 + 0.9 \times 1 = 0.9$$</span>
+        </div>
+        <div class="proof-step">
+          <span class="proof-why">s₁ (2 pasos atrás)</span>
+          <span>$$v(s_1) = r(s_1) + \gamma \cdot v(s_2) = 0 + 0.9 \times 0.9 = 0.81$$</span>
+        </div>
+      </div>
+      <div class="insight idea">
+        <span class="insight-icon">🔗</span>
+        <div><strong>Patrón general para cadenas lineales:</strong> si hay n pasos hasta la recompensa R, el valor del estado de partida es γⁿ · R. Puedes calcular cualquier cadena en un segundo.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="task" id="vb-t4">
+    <div class="task-header">
+      <div class="task-num num-purple">T4</div>
+      <div>
+        <div class="task-title">Derivación de Value Iteration desde Policy Iteration</div>
+        <div class="task-subtitle">Cómo un algoritmo surge del otro algebraicamente</div>
+      </div>
+    </div>
+    <div class="task-body">
+      <div class="concept">
+        <strong>Objetivo:</strong> mostrar que si combinas Policy Evaluation + Policy Improvement y simplificas, obtienes exactamente la ecuación de Value Iteration.
+      </div>
+      <ol class="steps">
+        <li>
+          <strong>Policy Evaluation</strong> — dado $\pi$, calcula $v_\pi$:
+          <div class="math-block">
+            $$v_\pi(s) = r(s) + \gamma \sum_{s'} P(s' \mid s, \pi(s)) v_\pi(s')$$
+          </div>
+        </li>
+        <li>
+          <strong>Policy Improvement</strong> — encuentra la mejor acción asumiendo $v_\pi$:
+          <div class="math-block">
+            $$\pi'(s) = \arg\max_a \left[ r(s) + \gamma \sum_{s'} P(s' \mid s, a) v_\pi(s') \right]$$
+          </div>
+        </li>
+        <li>
+          <strong>Combinación (Value Iteration)</strong> — al sustituir la acción que prescribe $\pi$ por el operador $\max_a$ sobre todas las acciones posibles, colapsamos la evaluación y mejora en un solo paso iterativo:
+          <div class="math-block">
+            $$v_{k+1}(s) = \max_a \left[ r(s) + \gamma \sum_{s'} P(s' \mid s, a) v_k(s') \right]$$
+          </div>
+        </li>
+      </ol>
+      <div class="insight why">
+        <span class="insight-icon">💡</span>
+        <div><strong>La Magia Matemática:</strong> Value Iteration es equivalente a realizar Policy Evaluation truncada (profundidad k=1) seguido inmediatamente de un paso de Policy Improvement. Al utilizar el operador máximo, evitamos mantener una tabla explícita para la política $\pi$.</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="resumen">
+    <hr>
+    <div class="version-header">
+      <div class="version-badge" style="color:var(--gold2); font-size: 2.5rem;">★</div>
+      <div>
+        <h2>Resumen Clave</h2>
+        <p>Conceptos fundamentales para asimilar antes del examen</p>
+      </div>
+    </div>
+    <div class="summary-grid">
+      <div class="sum-card">
+        <div class="icon">📈</div>
+        <h3>Utilidad Esperada</h3>
+        <p>Modela la aversión al riesgo humano mediante el uso de funciones cóncavas (ej. logaritmo en San Petersburgo).</p>
+      </div>
+      <div class="sum-card">
+        <div class="icon">🔄</div>
+        <h3>Ecuación de Bellman</h3>
+        <p>Define recursivamente el valor de un estado usando la recompensa inmediata más el futuro descontado por $\gamma$.</p>
+      </div>
+      <div class="sum-card">
+        <div class="icon">🎯</div>
+        <h3>Value Iteration</h3>
+        <p>Explota el operador <strong>max</strong> para converger directamente a $V^*$ sin necesidad de evaluar por completo políticas intermedias.</p>
+      </div>
+      <div class="sum-card">
+        <div class="icon">✨</div>
+        <h3>Optimalidad</h3>
+        <p>Si la acción dictada por tu política ya no puede ser mejorada por ninguna otra acción unilateral, tu política actual es óptima.</p>
+      </div>
+    </div>
+  </div>
+
+</div> </body>
+</html>
