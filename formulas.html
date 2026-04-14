@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Chuleta MDP — Bellman & Decisión</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [['$$','$$']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea'] },
+  chtml: { scale: 1.35, minScale: 1.1, mtextInheritFont: true }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --red:#e53e3e;--purple:#6b46c1;--blue:#3182ce;--yellow:#d69e2e;
+    --orange:#dd6b20;--green:#38a169;--pink:#d53f8c;--teal:#319795;
+    --bg:#0f1117;--surface:#1a1d2e;--surface2:#232640;--border:#2d3158;
+    --text:#e2e8f0;--muted:#a0aec0;--radius:12px;
+  }
+  body{
+    background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    font-size:15px;line-height:1.6;
+    padding:16px;max-width:680px;margin:0 auto;
+  }
+  h1{
+    font-size:clamp(18px,5vw,26px);font-weight:700;
+    text-align:center;margin-bottom:4px;
+    background:linear-gradient(90deg,#a78bfa,#60a5fa,#34d399);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  }
+  .subtitle{text-align:center;color:var(--muted);font-size:13px;margin-bottom:20px}
+  .section{
+    background:var(--surface);border-radius:var(--radius);
+    border:1px solid var(--border);margin-bottom:14px;overflow:hidden;
+  }
+  .section-header{
+    display:flex;align-items:center;gap:10px;
+    padding:10px 14px;font-weight:600;font-size:14px;
+    border-bottom:1px solid var(--border);
+  }
+  .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+  .section-body{padding:12px 14px}
+  .formula-block{
+    background:var(--surface2);border-radius:10px;
+    padding:18px 20px;margin:10px 0;border-left:3px solid var(--border);
+    overflow-x:auto;text-align:center;
+  }
+  .formula-block.key{
+    border-left-color:var(--yellow);
+    background:linear-gradient(135deg,#1e1a00 0%,#232640 100%);
+    box-shadow:0 0 0 1px #4a3900,inset 0 1px 0 rgba(246,173,85,.08);
+  }
+  .formula-block.main{
+    border-left-color:var(--blue);
+    background:linear-gradient(135deg,#001830 0%,#232640 100%);
+    box-shadow:0 0 0 1px #1a3a5c,inset 0 1px 0 rgba(99,179,237,.08);
+  }
+  .label{
+    font-size:11px;font-weight:600;letter-spacing:.5px;
+    text-transform:uppercase;color:var(--muted);margin-bottom:4px;
+  }
+  .note{
+    font-size:13px;color:var(--muted);
+    border-left:2px solid var(--border);padding-left:10px;margin:6px 0;
+  }
+  .note b{color:var(--text)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+  .chip{
+    background:var(--surface2);border:1px solid var(--border);
+    border-radius:20px;padding:4px 12px;font-size:12px;
+    display:flex;align-items:center;gap:6px;
+  }
+  .chip code{
+    font-family:monospace;font-size:12px;
+    color:#93c5fd;background:none;padding:0;
+  }
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+  @media(max-width:400px){.row{grid-template-columns:1fr}}
+  .mini-card{
+    background:var(--surface2);border-radius:8px;
+    padding:8px 12px;border:1px solid var(--border);
+    font-size:13px;
+  }
+  .mini-card .tag{
+    font-size:10px;font-weight:700;letter-spacing:.5px;
+    text-transform:uppercase;margin-bottom:4px;
+  }
+  .pill{
+    display:inline-block;font-size:11px;font-weight:600;
+    padding:2px 8px;border-radius:20px;margin-bottom:6px;
+  }
+  .warning-box{
+    background:#2d1f00;border:1px solid #92400e;border-radius:8px;
+    padding:10px 14px;margin:8px 0;font-size:13px;
+  }
+  .success-box{
+    background:#0c2a1a;border:1px solid #276749;border-radius:8px;
+    padding:10px 14px;margin:8px 0;font-size:13px;
+  }
+  .big-idea{
+    background:linear-gradient(135deg,#1a1d2e,#232640);
+    border:1px solid #4a5568;border-radius:var(--radius);
+    padding:14px;margin:8px 0;text-align:center;
+  }
+  .big-idea .formula-block{background:rgba(0,0,0,.3)}
+  ul{list-style:none;padding:0}
+  ul li{padding:3px 0;font-size:13px;color:var(--muted)}
+  ul li::before{content:"→ ";color:var(--blue)}
+  ul li b{color:var(--text)}
+  mjx-container{display:block;overflow-x:auto;padding:2px 0}
+  @media(max-width:360px){
+    body{padding:10px;font-size:14px}
+    .section-body{padding:10px 11px}
+    .formula-block{padding:8px 10px}
+  }
+</style>
+</head>
+<body>
+
+<h1>🧠 Chuleta Final</h1>
+<p class="subtitle">MDP · Bellman · Decisión</p>
+
+<!-- 1. Teoría de utilidad -->
+<div class="section">
+  <div class="section-header">
+    <div class="dot" style="background:var(--red)"></div>
+    1. Teoría de Utilidad
+  </div>
+  <div class="section-body">
+    <p class="note">El valor esperado del dinero no modela decisiones reales (aversión al riesgo).</p>
+    <div class="label">Utilidad esperada</div>
+    <div class="formula-block main">$$EU = \sum_i p_i \cdot U(x_i)$$</div>
+    <div class="row">
+      <div class="mini-card"><div class="tag" style="color:#f6ad55">Cóncava</div>Adverso al riesgo</div>
+      <div class="mini-card"><div class="tag" style="color:#68d391">Lineal</div>Neutral</div>
+      <div class="mini-card"><div class="tag" style="color:#fc8181">Convexa</div>Amante del riesgo</div>
+    </div>
+    <p class="note"><b>Decisión racional:</b> elegir lo que maximiza $EU$</p>
+  </div>
+</div>
+
+<!-- 2. MDP Modelo -->
+<div class="section">
+  <div class="section-header">
+    <div class="dot" style="background:var(--purple)"></div>
+    2. MDP (Modelo)
+  </div>
+  <div class="section-body">
+    <div class="formula-block main">$$\text{MDP} = (S,\, A,\, P,\, R,\, \gamma)$$</div>
+    <div class="chips">
+      <div class="chip"><code>S</code> estados</div>
+      <div class="chip"><code>A</code> acciones</div>
+      <div class="chip"><code>P(s'|s,a)</code> transición</div>
+      <div class="chip"><code>R(s)</code> recompensa</div>
+      <div class="chip"><code>γ</code> descuento</div>
+    </div>
+    <div class="label">Propiedad de Markov</div>
+    <div class="formula-block">$$P(s_{t+1}\mid s_t,\dots) = P(s_{t+1}\mid s_t)$$</div>
+    <p class="note"><b>El futuro depende solo del presente</b></p>
+  </div>
+</div>
+
+<!-- 3. Funciones de valor -->
+<div class="section">
+  <div class="section-header">
+    <div class="dot" style="background:var(--blue)"></div>
+    3. Funciones de Valor
+  </div>
+  <div class="section-body">
+    <div class="label">Valor de estado — "qué tan bueno es estar en s"</div>
+    <div class="formula-block main">$$v_\pi(s) = \mathbb{E}_\pi\!\left[\sum_{k=0}^\infty \gamma^k R_{t+k+1}\right]$$</div>
+
+    <div class="label" style="margin-top:10px">Valor de acción — "qué tan bueno es hacer a en s"</div>
+    <div class="formula-block main">$$q_\pi(s,a) = \mathbb{E}_\pi\!\left[\sum_{k=0}^\infty \gamma^k R_{t+k+1}\right]$$</div>
+
+    <div class="label" style="margin-top:10px;color:#f6ad55">Relaciones clave</div>
+    <div class="formula-block key">$$v_\pi(s) = q_\pi(s,\pi(s))$$</div>
+    <p class="note">Sigues la política → usas esa acción</p>
+    <div class="formula-block key">$$q_\pi(s,a) = R(s) + \gamma \sum_{s'} P(s'|s,a)\, v_\pi(s')$$</div>
+    <p class="note">Recompensa + futuro esperado</p>
+  </div>
+</div>
+
+<!-- 4. Bellman -->
+<div class="section">
+  <div class="section-header">
+    <div class="dot" style="background:var(--yellow)"></div>
+    4. Ecuaciones de Bellman
+  </div>
+  <div class="section-body">
+    <div class="label">Evaluación (π fija)</div>
+    <div class="formula-block">$$v_\pi(s) = R(s) + \gamma \sum_{s'} P(s'|s,\pi(s))\, v_\pi(s')$$</div>
+
+    <div class="label" style="margin-top:10px">Óptimo — aparece el <span style="color:#f6ad55">max</span></div>
+    <div class="formula-block key">$$v^*(s) = R(s) + \gamma \max_a \sum_{s'} P(s'|s,a)\, v^*(s')$$</div>
+  </div>
+</div>
+
+<!-- 5. Q óptimo -->
+<div class="section">
+  <div class="section-header">
+    <div class="dot" style="background:var(--orange)"></div>
+    5. Q Óptimo
+  </div>
+  <div class="section-body">
+    <div class="formula-block key">$$q^*(s,a) = R(s) + \gamma \sum_{s'} P(s'|s,a)\, \max_{a'} q^*(s',a')$$</div>
+  </div>
+</div>
+
+<!-- 6. Policy Evaluation -->
+<div class="section">
+  <div class="section-header">
+    <div class="dot" style="background:var(--blue)"></div>
+    6. Policy Evaluation
+  </div>
+  <div class="section-body">
+    <div class="formula-block main">$$v_{k+1}(s) = R(s) + \gamma \sum_{s'} P(s'|s,\pi(s))\, v_k(s')$$</div>
+    <div class="warning-box">⚠️ Usar <b>siempre</b> $v_k$, nunca $v_{k+1}$</div>
+  </div>
+</div>
+
+<!-- 7. Value Iteration -->
+<div class="section">
+  <div class="section-header">
+    <div class="dot" style="background:var(--red)"></div>
+    7. Value Iteration
+  </div>
+  <div class="section-body">
+    <div class="formula-block key">$$v_{k+1}(s) = R(s) + \gamma \max_a \sum_{s'} P(s'|s,a)\, v_k(s')$$</div>
+    <p class="note"><b>Encuentra directamente $V^*$</b></p>
+  </div>
+</div>
+
+<!-- 8. Policy Improvement -->
+<div class="section">
+  <div class="section-header">
+    <div class="dot" style="background:var(--green)"></div>
+    8. Policy Improvement
+  </div>
+  <div class="section-body">
+    <div class="formula-block">$$\pi'(s) = \arg\max_a\; q_\pi(s,a)$$</div>
+    <div class="label" style="margin-top:8px">o equivalentemente</div>
+    <div class="formula-block">$$\pi'(s) = \arg\max_a \sum_{s'} P(s'|s,a)\, v_\pi(s')$$</div>
+  </div>
+</div>
+
+<!-- 9. PI + PE = VI -->
+<div class="section">
+  <div class="section-header">
+    <div class="dot" style="background:var(--pink)"></div>
+    9. PI + PE = Value Iteration 🔥
+  </div>
+  <div class="section-body">
+    <div class="formula-block key">$$v_{k+1}(s) = R(s) + \gamma \max_a \sum_{s'} P(s'|s,a)\, v_k(s')$$</div>
+    <div class="success-box">✅ <b>Clave de parcial</b></div>
+  </div>
+</div>
+
+<!-- 10. Política óptima -->
+<div class="section">
+  <div class="section-header">
+    <div class="dot" style="background:var(--purple)"></div>
+    10. Política Óptima
+  </div>
+  <div class="section-body">
+    <div class="formula-block main">$$\pi^*(s) = \arg\max_a \sum_{s'} P(s'|s,a)\, v^*(s')$$</div>
+  </div>
+</div>
+
+<!-- 11. Condiciones clave -->
+<div class="section">
+  <div class="section-header">
+    <div class="dot" style="background:var(--red)"></div>
+    11. Condiciones Clave
+  </div>
+  <div class="section-body">
+    <div class="row">
+      <div class="mini-card">
+        <div class="tag" style="color:#68d391">Mejora</div>
+        $q_\pi(s,a) > v_\pi(s)$
+      </div>
+      <div class="mini-card">
+        <div class="tag" style="color:#f6ad55">Igual</div>
+        $q_\pi(s,a) = v_\pi(s)$
+      </div>
+      <div class="mini-card">
+        <div class="tag" style="color:#fc8181">Peor</div>
+        $q_\pi(s,a) < v_\pi(s)$
+      </div>
+    </div>
+    <div class="label" style="margin-top:10px">Óptimo global</div>
+    <div class="formula-block key">$$q_\pi(s,a) \le v_\pi(s)\;\forall a \;\Rightarrow\; \pi = \pi^*$$</div>
+  </div>
+</div>
+
+<!-- 12. Policy Improvement Theorem -->
+<div class="section">
+  <div class="section-header">
+    <div class="dot" style="background:var(--green)"></div>
+    12. Teorema de Mejora de Política
+  </div>
+  <div class="section-body">
+    <div class="formula-block key">$$q_\pi(s,\pi'(s)) \ge v_\pi(s) \;\Rightarrow\; v_{\pi'}(s) \ge v_\pi(s)$$</div>
+    <p class="note"><b>Cambiar acción → mejora la política</b></p>
+  </div>
+</div>
+
+<!-- 13-14. Descuento y esperanza -->
+<div class="section">
+  <div class="section-header">
+    <div class="dot" style="background:var(--yellow)"></div>
+    13–14. Descuento & Esperanza
+  </div>
+  <div class="section-body">
+    <div class="label">Descuento</div>
+    <div class="formula-block">$$v(s) = \gamma^k \cdot R \qquad \text{Ej: } 0.9^2 = 0.81$$</div>
+    <div class="label" style="margin-top:10px">Esperanza (Gridworld)</div>
+    <div class="formula-block">$$\sum_{s'} P(s'|s,a)\,v(s') \quad \text{Ej: } 0.8V_1 + 0.1V_2 + 0.1V_3$$</div>
+  </div>
+</div>
+
+<!-- 15. Errores típicos -->
+<div class="section">
+  <div class="section-header">
+    <div class="dot" style="background:var(--red)"></div>
+    ⚠️ 15. Detalles que Caen Siempre
+  </div>
+  <div class="section-body">
+    <div class="row">
+      <div class="mini-card"><div class="tag" style="color:#93c5fd">Bordes</div>Si te salís del grid, <b>te quedás en el mismo estado</b></div>
+      <div class="mini-card"><div class="tag" style="color:#93c5fd">Recompensa</div>Siempre sumar $R(s)$</div>
+      <div class="mini-card"><div class="tag" style="color:#93c5fd">Gamma</div>Nunca olvidarlo</div>
+    </div>
+    <div class="label" style="margin-top:10px">Errores típicos</div>
+    <ul>
+      <li>Confundir $v_\pi \neq v^*$</li>
+      <li>Olvidar las probabilidades</li>
+      <li>No sumar la recompensa $R(s)$</li>
+      <li>Usar valores nuevos $v_{k+1}$ en iteración</li>
+      <li>No justificar la política óptima</li>
+    </ul>
+  </div>
+</div>
+
+<!-- 16. Idea central -->
+<div class="section">
+  <div class="section-header">
+    <div class="dot" style="background:var(--teal)"></div>
+    🔥 16. Idea Central
+  </div>
+  <div class="section-body">
+    <div class="big-idea">
+      <div class="label" style="text-align:center;margin-bottom:8px">Todo el parcial se reduce a:</div>
+      <div class="formula-block main">$$v(s) = R(s) + \gamma \cdot \text{(mejor futuro esperado)}$$</div>
+    </div>
+  </div>
+</div>
+
+<!-- Frases clave -->
+<div class="section">
+  <div class="section-header">
+    <div class="dot" style="background:var(--purple)"></div>
+    🧠 Frases Clave — Memorizalas
+  </div>
+  <div class="section-body">
+    <ul>
+      <li><b>Value Iteration</b> → calcula $V^*$</li>
+      <li>La política óptima se obtiene con <b>argmax</b></li>
+      <li>Si ningún $q$ mejora a $V$, la política es <b>óptima</b></li>
+      <li>Policy iteration mejora <b>monótonamente</b></li>
+    </ul>
+    <div class="success-box" style="margin-top:10px;text-align:center;font-size:14px">
+      🚀 Si leíste esto antes del parcial<br>
+      <b>estás listo</b> — solo no te enredés con signos y probabilidades
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
